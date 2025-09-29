@@ -4,6 +4,8 @@ from docx import Document
 from typing import Union, BinaryIO
 import io
 
+from streamlit import markdown
+
 logger = logging.getLogger(__name__)
 
 
@@ -52,8 +54,7 @@ def parse_docx(file: Union[BinaryIO, bytes]) -> str:
         Extracted text as string
     """
     try:
-        # Always read file into bytes if it's not already bytes
-        if hasattr(file, "read"):  # e.g., SpooledTemporaryFile or UploadFile
+        if hasattr(file, "read"):
             file_bytes = file.read()
             file = io.BytesIO(file_bytes)
         elif isinstance(file, bytes):
@@ -62,12 +63,10 @@ def parse_docx(file: Union[BinaryIO, bytes]) -> str:
         doc = Document(file)
         text = ""
 
-        # Extract paragraphs
         for paragraph in doc.paragraphs:
             if paragraph.text and paragraph.text.strip():
                 text += f"{paragraph.text}\n"
 
-        # Extract table content
         for table in doc.tables:
             for row in table.rows:
                 for cell in row.cells:
@@ -117,3 +116,46 @@ def get_text_chunks(text: str, chunk_size: int = 1000, chunk_overlap: int = 200)
 
     logger.info(f"Text split into {len(chunks)} chunks")
     return chunks
+
+def parse_txt(file_content):
+    """Parse TXT file content"""
+    try:
+        return file_content.decode('utf-8')
+    except Exception as e:
+        raise Exception(f"TXT parsing error: {str(e)}")
+
+def parse_pptx(file_content, pptx=None):
+    """Parse PPTX file content"""
+    try:
+        ppt_file = io.BytesIO(file_content)
+        presentation = pptx.Presentation(ppt_file)
+        text = ""
+        for slide in presentation.slides:
+            for shape in slide.shapes:
+                if hasattr(shape, "text"):
+                    text += shape.text + "\n"
+        return text
+    except Exception as e:
+        raise Exception(f"PPTX parsing error: {str(e)}")
+
+def parse_html(file_content):
+    """Parse HTML file content"""
+    try:
+        soup = BeautifulSoup(file_content, 'html.parser')
+        return soup.get_text()
+    except Exception as e:
+        raise Exception(f"HTML parsing error: {str(e)}")
+
+
+class BeautifulSoup:
+    pass
+
+
+def parse_markdown(file_content):
+    """Parse Markdown file content"""
+    try:
+        html = markdown.markdown(file_content.decode('utf-8'))
+        soup = BeautifulSoup(html, 'html.parser')
+        return soup.get_text()
+    except Exception as e:
+        raise Exception(f"Markdown parsing error: {str(e)}")

@@ -5,6 +5,7 @@ from services.vector_service import vector_service
 from services.llm_service import llm_service
 from agents.state import AgentState
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -97,7 +98,7 @@ class AgentNodes:
 
             context = "\n\n".join([
                 f"Source: {doc['source']}\nContent: {doc['content'][:1000]}"
-                for doc in relevant_docs[:3]  # Use top 3 most relevant
+                for doc in relevant_docs[:3]
             ])
 
             prompt = f"""
@@ -209,7 +210,6 @@ class AgentNodes:
 
     def _parse_answer_response(self, response: str) -> Dict:
         """Parse structured answer from LLM response"""
-        import re
         result = {"answer": response, "confidence": 0.7, "sources": []}
 
         try:
